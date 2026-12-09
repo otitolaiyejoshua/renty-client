@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import api from '../api/api';
 import Modal from 'react-modal';
@@ -77,23 +78,38 @@ const PopupForm = ({ isOpen, onClose, initialIsLogin }) => {
           agentId: response.data.agentId,
           userName: response.data.name,
         };
+
         localStorage.setItem('userData', JSON.stringify(userData));
         alert('Login successful');
         onClose();
-        navigate(response.data.userRole === 'agent' ? '/agent-dashboard' : '/user-dashboard');
+
+        navigate(
+          response.data.userRole === 'agent'
+            ? '/agent-dashboard'
+            : '/user-dashboard'
+        );
       } else {
         alert('Signup successful. Please verify your email.');
         setIsEmailVerification(true);
         setTimer(60);
       }
     } catch (error) {
-      console.error(`${currentIsLogin ? 'Login' : 'Signup'} failed`, error.response?.data || error.message);
-      alert(`${currentIsLogin ? 'Login' : 'Signup'} failed: ${error.response?.data?.message || error.message}`);
+      console.error(
+        `${currentIsLogin ? 'Login' : 'Signup'} failed`,
+        error.response?.data || error.message
+      );
+
+      alert(
+        `${currentIsLogin ? 'Login' : 'Signup'} failed: ${
+          error.response?.data?.message || error.message
+        }`
+      );
     } finally {
       setIsLoading(false);
     }
   };
 
+  // FIXED: Include role in verification request
   const handleVerifyEmail = async (e) => {
     e.preventDefault();
 
@@ -107,7 +123,8 @@ const PopupForm = ({ isOpen, onClose, initialIsLogin }) => {
     try {
       const response = await api.post('/api/auth/verify-email', {
         email,
-        verificationCode,
+        verificationCode: verificationCode.trim(),
+        role: userType,
       });
 
       console.log('Email Verification Response:', response.data);
@@ -120,17 +137,31 @@ const PopupForm = ({ isOpen, onClose, initialIsLogin }) => {
         alert('Email verification failed. Please try again.');
       }
     } catch (error) {
-      console.error('Email Verification failed', error.response?.data || error.message);
-      alert(`Email Verification failed: ${error.response?.data?.message || error.message}`);
+      console.error(
+        'Email Verification failed',
+        error.response?.data || error.message
+      );
+
+      alert(
+        `Email Verification failed: ${
+          error.response?.data?.message || error.message
+        }`
+      );
     } finally {
       setIsLoading(false);
     }
   };
 
+  // FIXED: Correct URL and include role
   const resendVerificationCode = async () => {
     setIsLoading(true);
+
     try {
-      const response = await api.post('api/api/auth/resend-verification', { email });
+      const response = await api.post('/api/auth/resend-verification', {
+        email,
+        role: userType,
+      });
+
       console.log('Resend Verification Code Response:', response.data);
 
       if (response.data.success) {
@@ -140,8 +171,16 @@ const PopupForm = ({ isOpen, onClose, initialIsLogin }) => {
         alert('Failed to resend verification code. Please try again.');
       }
     } catch (error) {
-      console.error('Resend Verification Code failed', error.response?.data || error.message);
-      alert(`Resend Verification Code failed: ${error.response?.data?.message || error.message}`);
+      console.error(
+        'Resend Verification Code failed',
+        error.response?.data || error.message
+      );
+
+      alert(
+        `Resend Verification Code failed: ${
+          error.response?.data?.message || error.message
+        }`
+      );
     } finally {
       setIsLoading(false);
     }
@@ -156,15 +195,29 @@ const PopupForm = ({ isOpen, onClose, initialIsLogin }) => {
           value={verificationCode}
           onChange={(e) => setVerificationCode(e.target.value)}
           required
+          disabled={isLoading}
         />
       </div>
+
       <div className="button-container">
-        <button className="submit-button" type="submit" disabled={isLoading}>
+        <button
+          className="submit-button"
+          type="submit"
+          disabled={isLoading}
+        >
           {isLoading ? 'Verifying...' : 'Verify Email'}
         </button>
       </div>
+
       <div className="resend-container">
-        <span className={`resend-link ${timer > 0 ? 'disabled' : ''}`} onClick={timer === 0 ? resendVerificationCode : null}>
+        <span
+          className={`resend-link ${timer > 0 ? 'disabled' : ''}`}
+          onClick={
+            timer === 0 && !isLoading
+              ? resendVerificationCode
+              : null
+          }
+        >
           {timer > 0 ? `Resend Code in ${timer}s` : 'Resend Code'}
         </span>
       </div>
@@ -192,30 +245,39 @@ const PopupForm = ({ isOpen, onClose, initialIsLogin }) => {
         >
           &times;
         </button>
+
         <h2 className="form-title">
-          {currentIsLogin ? 'Login' : isEmailVerification ? 'Verify Email' : 'Sign Up'}
+          {currentIsLogin
+            ? 'Login'
+            : isEmailVerification
+            ? 'Verify Email'
+            : 'Sign Up'}
         </h2>
 
         {!isEmailVerification && (
           <>
             <div className="user-type-container">
-             <button 
-                    type="button"
-                    className={`user-type-button ${userType === 'user' ? 'active' : ''}`} 
-                    onClick={() => setUserType('user')}
-                    disabled={isLoading} 
-                  >
-                    User 
-                  </button>
+              <button
+                type="button"
+                className={`user-type-button ${
+                  userType === 'user' ? 'active' : ''
+                }`}
+                onClick={() => setUserType('user')}
+                disabled={isLoading}
+              >
+                User
+              </button>
 
-                  <button 
-                    type="button"
-                    className={`user-type-button ${userType === 'agent' ? 'active' : ''}`} 
-                    onClick={() => setUserType('agent')}
-                    disabled={isLoading} 
-                  >
-                    Agent 
-                  </button>
+              <button
+                type="button"
+                className={`user-type-button ${
+                  userType === 'agent' ? 'active' : ''
+                }`}
+                onClick={() => setUserType('agent')}
+                disabled={isLoading}
+              >
+                Agent
+              </button>
             </div>
 
             <form className="form" onSubmit={handleSubmit}>
@@ -231,6 +293,7 @@ const PopupForm = ({ isOpen, onClose, initialIsLogin }) => {
                   />
                 </div>
               )}
+
               <div className="form-group">
                 <input
                   type="email"
@@ -241,6 +304,7 @@ const PopupForm = ({ isOpen, onClose, initialIsLogin }) => {
                   disabled={isLoading}
                 />
               </div>
+
               <div className="form-group">
                 <input
                   type="password"
@@ -251,6 +315,7 @@ const PopupForm = ({ isOpen, onClose, initialIsLogin }) => {
                   disabled={isLoading}
                 />
               </div>
+
               {!currentIsLogin && (
                 <div className="form-group">
                   <input
@@ -263,17 +328,31 @@ const PopupForm = ({ isOpen, onClose, initialIsLogin }) => {
                   />
                 </div>
               )}
+
               <div className="button-container">
-                <button className="submit-button" type="submit" disabled={isLoading}>
-                  {isLoading ? (currentIsLogin ? 'Logging in...' : 'Signing up...') : currentIsLogin ? 'Login' : 'Sign Up'}
+                <button
+                  className="submit-button"
+                  type="submit"
+                  disabled={isLoading}
+                >
+                  {isLoading
+                    ? currentIsLogin
+                      ? 'Logging in...'
+                      : 'Signing up...'
+                    : currentIsLogin
+                    ? 'Login'
+                    : 'Sign Up'}
                 </button>
               </div>
+
               <div className="toggle-container">
                 <span
                   className="toggle-button"
                   onClick={toggleForm}
                 >
-                  {currentIsLogin ? "Don't have an account? Sign Up" : 'Already have an account? Login'}
+                  {currentIsLogin
+                    ? "Don't have an account? Sign Up"
+                    : 'Already have an account? Login'}
                 </span>
               </div>
             </form>
