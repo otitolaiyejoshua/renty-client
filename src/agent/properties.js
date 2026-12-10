@@ -31,9 +31,9 @@ const Properties = () => {
   const [showMenu, setShowMenu] = useState(null); // Track which menu is visible
   const [animationClass, setAnimationClass] = useState('');
   const userData = getUserData();
-  const agentId = userData ? userData.userId : null;
-  const token = userData ? userData.token : null;
-
+  const agentId = userData?.agentId;
+  const token = userData?.token;
+  console.log(JSON.parse(localStorage.getItem('userData')));
   useEffect(() => {
     const fetchProperties = async () => {
       try {
@@ -79,6 +79,11 @@ const Properties = () => {
   };
 
   const handleSubmit = async (e) => {
+    if (!agentId) {
+      alert('Your agent account ID is missing. Please log out and log in again.');
+      console.error('Missing agentId. Current user data:', userData);
+      return;
+  }
     e.preventDefault();
 
     if (interiorImages.length !== 3) {
