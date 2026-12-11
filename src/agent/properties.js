@@ -11,6 +11,20 @@ import { getUserData } from '../getUserData';
 
 Modal.setAppElement('#root');
 
+const getPropertyImageUrl = (image) => {
+  if (!image) {
+    return '/images/blank.jpg';
+  }
+
+  // Cloudinary or other complete image URLs
+  if (image.startsWith('http://') || image.startsWith('https://')) {
+    return image;
+  }
+
+  // Legacy images stored as filenames
+  return `${process.env.REACT_APP_API_URL}/uploads/${image}`;
+};
+
 const Properties = () => {
   const [properties, setProperties] = useState([]);
   const [showModal, setShowModal] = useState(false);
@@ -220,13 +234,19 @@ useEffect(() => {
         <p>No properties</p>
       ) : (
         <div className="agent-properties-grid">
+        
           
           {properties.map((property) => (
             <div className="agent-property-card" key={property._id}>
               <img
-                src={`${process.env.REACT_APP_API_URL}/uploads/${property.mainImage}`}
-                alt={property.title}
+                src={getPropertyImageUrl(property.mainImage)}
+                alt={property.title || 'Property'}
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = '/images/blank.jpg';
+                }}
               />
+
 
               <h3>{property.title}</h3>
               <p>{property.address}</p>
