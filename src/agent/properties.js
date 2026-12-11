@@ -102,6 +102,11 @@ const Properties = () => {
     formData.append('rooms', rooms);
     formData.append('kitchens', kitchens);
     formData.append('agentId', agentId);
+    console.log('Agent ID:', agentId);
+    console.log('FormData contents:');
+    for (const [key, value] of formData.entries()) {
+      console.log(key, value);
+    }
     formData.append('mainImage', mainImage);
 
     interiorImages.forEach((image, index) => {
