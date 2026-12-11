@@ -58,7 +58,13 @@ const PropertyCard = ({ property, onInspect }) => {
         }
     };
 
-    const image = property.mainImage ? `${API_URL}/uploads/${property.mainImage}` : '/images/blank.jpg';
+    const image = property.mainImage
+  ? (
+      property.mainImage.startsWith('http')
+        ? property.mainImage
+        : `${API_URL}/uploads/${property.mainImage}`
+    )
+  : '/images/blank.jpg';
     return <>
         <article className="user-propertycard-container">
             <div className="user-propertycard-image-container"><img src={image} alt={property.title || 'Property'} /></div>
